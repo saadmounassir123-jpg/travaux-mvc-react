@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#e8eaf6"/>
+      <stop offset="100%" style="stop-color:#c5cae9"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)" rx="16"/>
+  <!-- ouvrier générique -->
+  <circle cx="200" cy="130" r="30" fill="#ffcc80"/>
+  <rect x="178" y="160" width="44" height="60" rx="10" fill="#546e7a"/>
+  <rect x="162" y="165" width="18" height="48" rx="7" fill="#546e7a"/>
+  <rect x="220" y="165" width="18" height="48" rx="7" fill="#546e7a"/>
+  <rect x="182" y="220" width="16" height="35" rx="6" fill="#37474f"/>
+  <rect x="202" y="220" width="16" height="35" rx="6" fill="#37474f"/>
+  <!-- casque -->
+  <ellipse cx="200" cy="103" rx="33" ry="12" fill="#f4821f"/>
+  <path d="M167 110 Q200 82 233 110 Z" fill="#f4821f"/>
+  <!-- boîte à outils -->
+  <rect x="240" y="195" width="60" height="40" rx="6" fill="#8d6e63"/>
+  <rect x="253" y="188" width="34" height="12" rx="4" fill="#6d4c41"/>
+  <line x1="240" y1="215" x2="300" y2="215" stroke="#6d4c41" stroke-width="2"/>
+  <!-- logo LocaOuvriers -->
+  <text x="200" y="290" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#283593" font-weight="bold">Ouvrier qualifié</text>
+</svg>
