@@ -5,7 +5,7 @@ variable "application" {
 variable "environnements" {
   default = {
     dev  = "http://localhost:5173"
-    test = "http://test.saad.com"
+    test = "http://staging.saad.com"
     prod = "http://www.saad.com"
   }
 }
@@ -13,10 +13,10 @@ variable "environnements" {
 resource "local_file" "config" {
   for_each = var.environnements
   filename = "${path.module}/config/${each.key}.json"
-  content  = jsonencode({
-    application = var.application
+  content = jsonencode({
+    application   = var.application
     environnement = each.key
-    url = each.value
+    url           = each.value
   })
 }
 
