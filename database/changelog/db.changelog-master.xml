@@ -1,0 +1,370 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet author="pc (generated)" id="1796637433881-1">
+        <createTable tableName="absences">
+            <column autoIncrement="true" name="id" type="INT">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="worker_id" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="date_absence" type="date">
+                <constraints nullable="false"/>
+            </column>
+            <column name="motif" type="VARCHAR(255)"/>
+            <column defaultValueNumeric="0" name="justifiee" type="BIT">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValue="en_attente" name="statut" type="ENUM('en_attente', 'validee', 'refusee')">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueNumeric="0.00" name="retenue" type="DECIMAL(10, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="NULL" name="assignment_id" type="INT"/>
+            <column defaultValueComputed="NULL" name="remplacant_id" type="INT"/>
+            <column defaultValueComputed="current_timestamp()" name="created_at" type="timestamp(0)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-2">
+        <createTable tableName="ads">
+            <column autoIncrement="true" name="id" type="INT">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="titre" type="VARCHAR(150)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="image" type="VARCHAR(255)"/>
+            <column defaultValue="haut" name="emplacement" type="ENUM('haut', 'cote', 'bas')">
+                <constraints nullable="false"/>
+            </column>
+            <column name="date_debut" type="date">
+                <constraints nullable="false"/>
+            </column>
+            <column name="date_fin" type="date">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueNumeric="0" name="affichages" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueNumeric="1" name="actif" type="BIT">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="current_timestamp()" name="created_at" type="timestamp(0)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-3">
+        <createTable tableName="assignments">
+            <column autoIncrement="true" name="id" type="INT">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="reservation_id" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="worker_id" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="date_mission" type="date">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValue="planifiee" name="statut" type="ENUM('planifiee', 'en_cours', 'terminee', 'a_remplacer')">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueNumeric="0" name="remplace" type="BIT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-4">
+        <createTable tableName="reservations">
+            <column autoIncrement="true" name="id" type="INT">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="client_id" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="trade_id" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueNumeric="1" name="nombre_ouvriers" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="date_debut" type="date">
+                <constraints nullable="false"/>
+            </column>
+            <column name="date_fin" type="date">
+                <constraints nullable="false"/>
+            </column>
+            <column name="adresse" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="TEXT"/>
+            <column name="montant" type="DECIMAL(10, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValue="en_attente" name="statut" type="ENUM('en_attente', 'acceptee', 'affectee', 'en_cours', 'terminee', 'refusee', 'annulee')">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueNumeric="0" name="paye" type="BIT">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="current_timestamp()" name="created_at" type="timestamp(0)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-5">
+        <createTable tableName="reviews">
+            <column autoIncrement="true" name="id" type="INT">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="reservation_id" type="INT">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="client_id" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="note" type="TINYINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="commentaire" type="TEXT"/>
+            <column defaultValueComputed="current_timestamp()" name="created_at" type="timestamp(0)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-6">
+        <createTable tableName="salaries">
+            <column autoIncrement="true" name="id" type="INT">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="worker_id" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="mois" type="TINYINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="annee" type="SMALLINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="salaire_base" type="DECIMAL(10, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueNumeric="0" name="jours_absence" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueNumeric="0.00" name="retenues" type="DECIMAL(10, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="salaire_net" type="DECIMAL(10, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValue="a_payer" name="statut" type="ENUM('a_payer', 'paye')">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-7">
+        <createTable tableName="trades">
+            <column autoIncrement="true" name="id" type="INT">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="nom" type="VARCHAR(100)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="tarif_journalier" type="DECIMAL(10, 2)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-8">
+        <createTable tableName="users">
+            <column autoIncrement="true" name="id" type="INT">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="nom" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="email" type="VARCHAR(150)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="mot_de_passe" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="telephone" type="VARCHAR(30)"/>
+            <column name="adresse" type="VARCHAR(255)"/>
+            <column defaultValue="client" name="role" type="ENUM('client', 'ouvrier', 'admin')">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValue="actif" name="statut" type="ENUM('actif', 'suspendu')">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="current_timestamp()" name="created_at" type="timestamp(0)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-9">
+        <createTable tableName="workers">
+            <column autoIncrement="true" name="id" type="INT">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="user_id" type="INT">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="trade_id" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="specialites" type="VARCHAR(255)"/>
+            <column name="salaire_mensuel" type="DECIMAL(10, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValue="actif" name="statut" type="ENUM('actif', 'inactif')">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-10">
+        <addUniqueConstraint columnNames="worker_id, date_mission" constraintName="un_ouvrier_par_jour" tableName="assignments"/>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-11">
+        <addUniqueConstraint columnNames="worker_id, date_absence" constraintName="une_absence_par_jour" tableName="absences"/>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-12">
+        <addUniqueConstraint columnNames="worker_id, mois, annee" constraintName="une_fiche_par_mois" tableName="salaries"/>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-13">
+        <createIndex associatedWith="" indexName="fk_absences_assignment" tableName="absences">
+            <column defaultValueComputed="NULL" name="assignment_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-14">
+        <createIndex associatedWith="" indexName="fk_absences_remplacant" tableName="absences">
+            <column defaultValueComputed="NULL" name="remplacant_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-15">
+        <createIndex associatedWith="" indexName="fk_assignments_reservation" tableName="assignments">
+            <column name="reservation_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-16">
+        <createIndex associatedWith="" indexName="fk_reservations_trade" tableName="reservations">
+            <column name="trade_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-17">
+        <createIndex associatedWith="" indexName="fk_reviews_client" tableName="reviews">
+            <column name="client_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-18">
+        <createIndex associatedWith="" indexName="idx_absences_date" tableName="absences">
+            <column name="date_absence"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-19">
+        <createIndex associatedWith="" indexName="idx_absences_statut" tableName="absences">
+            <column name="statut"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-20">
+        <createIndex associatedWith="" indexName="idx_ads_actif_dates" tableName="ads">
+            <column defaultValueNumeric="1" name="actif"/>
+            <column name="date_debut"/>
+            <column name="date_fin"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-21">
+        <createIndex associatedWith="" indexName="idx_assignments_date" tableName="assignments">
+            <column name="date_mission"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-22">
+        <createIndex associatedWith="" indexName="idx_assignments_statut" tableName="assignments">
+            <column name="statut"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-23">
+        <createIndex associatedWith="" indexName="idx_reservations_client" tableName="reservations">
+            <column name="client_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-24">
+        <createIndex associatedWith="" indexName="idx_reservations_dates" tableName="reservations">
+            <column name="date_debut"/>
+            <column name="date_fin"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-25">
+        <createIndex associatedWith="" indexName="idx_reservations_statut" tableName="reservations">
+            <column name="statut"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-26">
+        <createIndex associatedWith="" indexName="idx_salaries_periode" tableName="salaries">
+            <column name="annee"/>
+            <column name="mois"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-27">
+        <createIndex associatedWith="" indexName="idx_users_role" tableName="users">
+            <column name="role"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-28">
+        <createIndex associatedWith="" indexName="idx_users_statut" tableName="users">
+            <column name="statut"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-29">
+        <createIndex associatedWith="" indexName="idx_workers_statut" tableName="workers">
+            <column name="statut"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-30">
+        <createIndex associatedWith="" indexName="idx_workers_trade" tableName="workers">
+            <column name="trade_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-31">
+        <addForeignKeyConstraint baseColumnNames="assignment_id" baseTableName="absences" constraintName="fk_absences_assignment" deferrable="false" initiallyDeferred="false" onDelete="SET NULL" onUpdate="RESTRICT" referencedColumnNames="id" referencedTableName="assignments" validate="true"/>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-32">
+        <addForeignKeyConstraint baseColumnNames="remplacant_id" baseTableName="absences" constraintName="fk_absences_remplacant" deferrable="false" initiallyDeferred="false" onDelete="SET NULL" onUpdate="RESTRICT" referencedColumnNames="id" referencedTableName="workers" validate="true"/>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-33">
+        <addForeignKeyConstraint baseColumnNames="worker_id" baseTableName="absences" constraintName="fk_absences_worker" deferrable="false" initiallyDeferred="false" onDelete="CASCADE" onUpdate="RESTRICT" referencedColumnNames="id" referencedTableName="workers" validate="true"/>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-34">
+        <addForeignKeyConstraint baseColumnNames="reservation_id" baseTableName="assignments" constraintName="fk_assignments_reservation" deferrable="false" initiallyDeferred="false" onDelete="CASCADE" onUpdate="RESTRICT" referencedColumnNames="id" referencedTableName="reservations" validate="true"/>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-35">
+        <addForeignKeyConstraint baseColumnNames="worker_id" baseTableName="assignments" constraintName="fk_assignments_worker" deferrable="false" initiallyDeferred="false" onDelete="CASCADE" onUpdate="RESTRICT" referencedColumnNames="id" referencedTableName="workers" validate="true"/>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-36">
+        <addForeignKeyConstraint baseColumnNames="client_id" baseTableName="reservations" constraintName="fk_reservations_client" deferrable="false" initiallyDeferred="false" onDelete="CASCADE" onUpdate="RESTRICT" referencedColumnNames="id" referencedTableName="users" validate="true"/>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-37">
+        <addForeignKeyConstraint baseColumnNames="trade_id" baseTableName="reservations" constraintName="fk_reservations_trade" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="id" referencedTableName="trades" validate="true"/>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-38">
+        <addForeignKeyConstraint baseColumnNames="client_id" baseTableName="reviews" constraintName="fk_reviews_client" deferrable="false" initiallyDeferred="false" onDelete="CASCADE" onUpdate="RESTRICT" referencedColumnNames="id" referencedTableName="users" validate="true"/>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-39">
+        <addForeignKeyConstraint baseColumnNames="reservation_id" baseTableName="reviews" constraintName="fk_reviews_reservation" deferrable="false" initiallyDeferred="false" onDelete="CASCADE" onUpdate="RESTRICT" referencedColumnNames="id" referencedTableName="reservations" validate="true"/>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-40">
+        <addForeignKeyConstraint baseColumnNames="worker_id" baseTableName="salaries" constraintName="fk_salaries_worker" deferrable="false" initiallyDeferred="false" onDelete="CASCADE" onUpdate="RESTRICT" referencedColumnNames="id" referencedTableName="workers" validate="true"/>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-41">
+        <addForeignKeyConstraint baseColumnNames="trade_id" baseTableName="workers" constraintName="fk_workers_trade" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="id" referencedTableName="trades" validate="true"/>
+    </changeSet>
+    <changeSet author="pc (generated)" id="1796637433881-42">
+        <addForeignKeyConstraint baseColumnNames="user_id" baseTableName="workers" constraintName="fk_workers_user" deferrable="false" initiallyDeferred="false" onDelete="CASCADE" onUpdate="RESTRICT" referencedColumnNames="id" referencedTableName="users" validate="true"/>
+    </changeSet>
+</databaseChangeLog>
