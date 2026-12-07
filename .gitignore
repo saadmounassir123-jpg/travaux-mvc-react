@@ -3,3 +3,5 @@ infra/*.tfstate
 infra/*.tfstate.backup
 node_modules/
 dist/
+
+vendor/
