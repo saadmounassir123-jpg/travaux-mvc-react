@@ -3,7 +3,7 @@ pipeline {
 
     environment {
         JAVA_HOME = 'C:\\Program Files\\Microsoft\\jdk-21.0.13.102-hotspot'
-        PATH = "D:\\Tools\\apache-maven-3.10.2\\bin;D:\\Tools\\terraform;${env.PATH}"
+        PATH = "C:\Users\pc\AppData\Local\Microsoft\WinGet\Links\terraform.exe;${env.PATH}"
     }
 
     stages {
