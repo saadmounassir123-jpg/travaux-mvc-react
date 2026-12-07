@@ -9,3 +9,5 @@ vendor/
 target/
 
 .phpunit.result.cache
+
+.phpunit.result.cache
