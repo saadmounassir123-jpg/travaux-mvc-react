@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { api } from '../services/api'
 
 function Header({ user, setUser }) {
   const [navOpen, setNavOpen] = useState(false)
@@ -17,9 +18,15 @@ function Header({ user, setUser }) {
   // Ferme le menu mobile au changement de route
   useEffect(() => setNavOpen(false), [location])
 
-  function handleLogout() {
-    setUser(null)
-    navigate('/')
+  async function handleLogout() {
+    try {
+      await api.post('/auth/logout')
+    } catch {
+      // On réinitialise la session côté client même si la requête échoue
+    } finally {
+      setUser(null)
+      navigate('/')
+    }
   }
 
   return (

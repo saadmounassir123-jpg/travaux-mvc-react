@@ -1,33 +1,39 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
-
-// Comptes de démonstration pour simuler la connexion
-const mockUsers = [
-  { id: 1, nom: 'Admin Test', email: 'admin@test.com', password: 'admin123', role: 'admin' },
-  { id: 2, nom: 'Client Test', email: 'client@test.com', password: 'client123', role: 'client' },
-  { id: 3, nom: 'Ouvrier Test', email: 'ouvrier@test.com', password: 'ouvrier123', role: 'ouvrier' },
-]
+import { api } from '../services/api'
 
 function Login({ user, setUser }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
 
-  function handleSubmit(e) {
+  useEffect(() => {
+    if (user) {
+      if (user.role === 'admin') navigate('/admin/dashboard', { replace: true })
+      else if (user.role === 'client') navigate('/client/dashboard', { replace: true })
+      else navigate('/worker/planning', { replace: true })
+    }
+  }, [user, navigate])
+
+  async function handleSubmit(e) {
     e.preventDefault()
-    // Vérification des identifiants
-    const found = mockUsers.find(u => u.email === email && u.password === password)
-    if (found) {
-      setUser(found)
-      // Redirection selon le rôle
-      if (found.role === 'admin') navigate('/admin/dashboard')
-      else if (found.role === 'client') navigate('/client/dashboard')
+    setError('')
+    setLoading(true)
+    try {
+      const res = await api.post('/auth/login', { email, password })
+      const loggedUser = res.data.user
+      setUser(loggedUser)
+      if (loggedUser.role === 'admin') navigate('/admin/dashboard')
+      else if (loggedUser.role === 'client') navigate('/client/dashboard')
       else navigate('/worker/planning')
-    } else {
-      setError('Email ou mot de passe incorrect.')
+    } catch (err) {
+      setError(err.message || 'Email ou mot de passe incorrect.')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -49,7 +55,7 @@ function Login({ user, setUser }) {
           </div>
           {/* Indication des comptes de démo */}
           <div style={{ marginTop: '20px', background: 'rgba(255,255,255,.1)', borderRadius: '10px', padding: '14px', textAlign: 'left', fontSize: '13px', color: 'rgba(255,255,255,.8)' }}>
-            <strong style={{ color: 'var(--accent-light)' }}>Comptes de démo :</strong><br />
+            <strong style={{ color: 'var(--accent-light)' }}>Comptes de test :</strong><br />
             admin@test.com / admin123<br />
             client@test.com / client123<br />
             ouvrier@test.com / ouvrier123
@@ -71,7 +77,9 @@ function Login({ user, setUser }) {
                 <label htmlFor="pwd-login">Mot de passe</label>
                 <input id="pwd-login" type="password" value={password} onChange={e => setPassword(e.target.value)} required placeholder="••••••••" />
               </div>
-              <button className="btn accent" type="submit" style={{ width: '100%', justifyContent: 'center', marginTop: '8px' }}>Se connecter →</button>
+              <button className="btn accent" type="submit" disabled={loading} style={{ width: '100%', justifyContent: 'center', marginTop: '8px' }}>
+                {loading ? 'Connexion...' : 'Se connecter →'}
+              </button>
             </form>
             <p className="muted" style={{ marginTop: '20px', textAlign: 'center' }}>
               Pas de compte ? <Link to="/auth/register">Inscrivez-vous gratuitement</Link><br />

@@ -1,14 +1,9 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import Header from '../../components/Header'
 import Footer from '../../components/Footer'
 import Badge from '../../components/Badge'
-
-const mockPlanning = [
-  { date_mission: '2026-11-15', ouvrier: 'Hassan Benali', metier: 'Électricien', client_nom: 'Fatima Zahra', reservation_id: 2, statut: 'planifiee' },
-  { date_mission: '2026-11-16', ouvrier: 'Youssef Idrissi', metier: 'Plombier', client_nom: 'Ali Benali', reservation_id: 1, statut: 'terminee' },
-  { date_mission: '2026-11-20', ouvrier: 'Omar Tahiri', metier: 'Électricien', client_nom: 'Sara Benhaddou', reservation_id: 4, statut: 'planifiee' },
-]
+import { api } from '../../services/api'
 
 const moisNoms = ['', 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre']
 function dateFr(d) { if (!d) return ''; const [y, m, day] = d.split('-'); return `${day}/${m}/${y}` }
@@ -17,6 +12,31 @@ function Planning({ user, setUser }) {
   const now = new Date()
   const [mois, setMois] = useState(now.getMonth() + 1)
   const [annee, setAnnee] = useState(now.getFullYear())
+  const [missions, setMissions] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  async function loadPlanning(m = mois, a = annee) {
+    setLoading(true)
+    setError('')
+    try {
+      const res = await api.get(`/planning?mois=${m}&annee=${a}`)
+      setMissions(res.data.missions || [])
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    loadPlanning(mois, annee)
+  }, [])
+
+  function handleShow(e) {
+    e.preventDefault()
+    loadPlanning(mois, annee)
+  }
 
   return (
     <>
@@ -25,19 +45,23 @@ function Planning({ user, setUser }) {
         <section className="main">
           <h1>Planning général</h1>
 
+          {error && <div className="flash err">{error}</div>}
+
           {/* Sélecteur de mois et année */}
-          <div className="card" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <form onSubmit={handleShow} className="card" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
             <select style={{ maxWidth: '180px' }} value={mois} onChange={e => setMois(Number(e.target.value))}>
               {Array.from({ length: 12 }, (_, i) => i + 1).map(m => (
                 <option key={m} value={m}>{moisNoms[m]}</option>
               ))}
             </select>
             <input type="number" value={annee} onChange={e => setAnnee(Number(e.target.value))} style={{ maxWidth: '110px' }} />
-            <button className="btn">Afficher</button>
-          </div>
+            <button className="btn" type="submit">Afficher</button>
+          </form>
 
           <div className="card table-wrap">
-            {mockPlanning.length === 0 ? (
+            {loading ? (
+              <p className="muted">Chargement du planning...</p>
+            ) : missions.length === 0 ? (
               <p>Aucune mission ce mois-ci.</p>
             ) : (
               <table>
@@ -45,8 +69,8 @@ function Planning({ user, setUser }) {
                   <tr><th>Date</th><th>Ouvrier</th><th>Métier</th><th>Client</th><th>Réservation</th><th>Statut</th></tr>
                 </thead>
                 <tbody>
-                  {mockPlanning.map((a, i) => (
-                    <tr key={i}>
+                  {missions.map((a, i) => (
+                    <tr key={a.id || i}>
                       <td>{dateFr(a.date_mission)}</td><td>{a.ouvrier}</td><td>{a.metier}</td>
                       <td>{a.client_nom}</td>
                       <td><Link to={`/admin/reservation/${a.reservation_id}`}>#{a.reservation_id}</Link></td>

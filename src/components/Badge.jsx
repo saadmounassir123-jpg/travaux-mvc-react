@@ -7,6 +7,7 @@ const labels = {
   terminee: 'Terminée',
   refusee: 'Refusée',
   annulee: 'Annulée',
+  validee: 'Validée',
   planifiee: 'Planifiée',
   a_remplacer: 'À remplacer',
   a_payer: 'À payer',

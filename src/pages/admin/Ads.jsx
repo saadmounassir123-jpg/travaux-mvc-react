@@ -1,36 +1,91 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Header from '../../components/Header'
 import Footer from '../../components/Footer'
+import { api } from '../../services/api'
 
 const emplacements = { haut: 'Bannière haut', cote: 'Colonne latérale', bas: 'Bas de page' }
 function dateFr(d) { if (!d) return ''; const [y, m, day] = d.split('-'); return `${day}/${m}/${y}` }
 
-const initialAds = [
-  { id: 1, titre: 'Pub matériaux construction', image: '', emplacement: 'haut', date_debut: '2026-11-01', date_fin: '2026-11-30', affichages: 142, actif: true },
-  { id: 2, titre: 'Magasin outillage Casablanca', image: '', emplacement: 'cote', date_debut: '2026-11-10', date_fin: '2026-12-10', affichages: 87, actif: false },
-]
-
 function Ads({ user, setUser }) {
-  const [ads, setAds] = useState(initialAds)
+  const [ads, setAds] = useState([])
   const [showForm, setShowForm] = useState(false)
   const [form, setForm] = useState({ titre: '', emplacement: 'haut', date_debut: '', date_fin: '' })
+  const [imageFile, setImageFile] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
 
-  // Active ou désactive une publicité
-  function toggleAd(id) {
-    setAds(ads.map(a => a.id === id ? { ...a, actif: !a.actif } : a))
-  }
+  useEffect(() => {
+    let active = true
+    async function loadAds() {
+      try {
+        const res = await api.get('/ads')
+        if (active) setAds(res.data.ads || [])
+      } catch (err) {
+        if (active) setError(err.message)
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+    loadAds()
+    return () => { active = false }
+  }, [])
 
-  function deleteAd(id) {
-    if (window.confirm('Supprimer cette publicité ?')) {
-      setAds(ads.filter(a => a.id !== id))
+  async function toggleAd(id) {
+    setError('')
+    setSuccess('')
+    try {
+      const res = await api.put(`/ads/${id}/toggle`)
+      const updated = res.data.ad
+      setAds(ads.map(a => a.id === id ? updated : a))
+      setSuccess(res.message || 'Statut mis à jour.')
+    } catch (err) {
+      setError(err.message)
     }
   }
 
-  function handleSubmit(e) {
+  async function deleteAd(id) {
+    if (!window.confirm('Supprimer cette publicité ?')) return
+    setError('')
+    setSuccess('')
+    try {
+      const res = await api.del(`/ads/${id}`)
+      setAds(ads.filter(a => a.id !== id))
+      setSuccess(res.message || 'Publicité supprimée.')
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  async function handleSubmit(e) {
     e.preventDefault()
-    setAds([...ads, { id: Date.now(), ...form, image: '', affichages: 0, actif: true }])
-    setShowForm(false)
-    setForm({ titre: '', emplacement: 'haut', date_debut: '', date_fin: '' })
+    setError('')
+    setSuccess('')
+    setSubmitting(true)
+    try {
+      let res
+      if (imageFile) {
+        const fd = new FormData()
+        fd.append('titre', form.titre)
+        fd.append('emplacement', form.emplacement)
+        fd.append('date_debut', form.date_debut)
+        fd.append('date_fin', form.date_fin)
+        fd.append('image', imageFile)
+        res = await api.postForm('/ads', fd)
+      } else {
+        res = await api.post('/ads', form)
+      }
+      setAds([res.data.ad, ...ads])
+      setShowForm(false)
+      setForm({ titre: '', emplacement: 'haut', date_debut: '', date_fin: '' })
+      setImageFile(null)
+      setSuccess(res.message || 'Publicité ajoutée.')
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -40,6 +95,9 @@ function Ads({ user, setUser }) {
         <section className="main">
           <h1>Publicités</h1>
           <p><button className="btn" onClick={() => setShowForm(!showForm)}>+ Ajouter une publicité</button></p>
+
+          {error && <div className="flash err">{error}</div>}
+          {success && <div className="flash ok">{success}</div>}
 
           {/* Formulaire d'ajout */}
           {showForm && (
@@ -54,11 +112,13 @@ function Ads({ user, setUser }) {
                       {Object.entries(emplacements).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                     </select>
                   </div>
-                  <div className="row"><label>Image (JPG, PNG, WEBP – 2 Mo max)</label><input type="file" accept="image/*" /></div>
+                  <div className="row"><label>Image (JPG, PNG, WEBP – 2 Mo max)</label><input type="file" accept="image/*" onChange={e => setImageFile(e.target.files?.[0] || null)} /></div>
                   <div className="row"><label>Date de début</label><input type="date" value={form.date_debut} onChange={e => setForm({ ...form, date_debut: e.target.value })} required /></div>
                   <div className="row"><label>Date de fin</label><input type="date" value={form.date_fin} onChange={e => setForm({ ...form, date_fin: e.target.value })} required /></div>
                 </div>
-                <button className="btn" type="submit">Enregistrer</button>
+                <button className="btn" type="submit" disabled={submitting}>
+                  {submitting ? 'Enregistrement...' : 'Enregistrer'}
+                </button>
                 <button className="btn gray" type="button" onClick={() => setShowForm(false)} style={{ marginLeft: '10px' }}>Annuler</button>
               </form>
             </div>
@@ -66,7 +126,9 @@ function Ads({ user, setUser }) {
 
           {/* Tableau des publicités */}
           <div className="card table-wrap">
-            {ads.length === 0 ? <p>Aucune publicité.</p> : (
+            {loading ? (
+              <p className="muted">Chargement des publicités...</p>
+            ) : ads.length === 0 ? <p>Aucune publicité.</p> : (
               <table>
                 <thead>
                   <tr><th>Image</th><th>Titre</th><th>Emplacement</th><th>Période</th><th>Affichages</th><th>Actif</th><th></th></tr>

@@ -2,15 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
-
-// Données mockées des métiers (simulent la base de données)
-const trades = [
-  { id: 1, nom: 'Jardinier', tarif_journalier: 350, workers: 8 },
-  { id: 2, nom: 'Plombier', tarif_journalier: 500, workers: 5 },
-  { id: 3, nom: 'Électricien', tarif_journalier: 550, workers: 6 },
-  { id: 4, nom: 'Peintre', tarif_journalier: 400, workers: 4 },
-  { id: 5, nom: 'Agent de sécurité', tarif_journalier: 300, workers: 10 },
-]
+import { api } from '../services/api'
 
 // Formate un nombre en "350,00 DH"
 function money(n) {
@@ -36,22 +28,22 @@ function AnimatedCounter({ target }) {
   const animated = useRef(false)
 
   useEffect(() => {
-    // On observe quand l'élément entre dans le viewport
+    animated.current = false
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting && !animated.current) {
         animated.current = true
-        const duration = 1800
+        const duration = 1200
         const start = performance.now()
         function update(now) {
           const elapsed = now - start
           const progress = Math.min(elapsed / duration, 1)
-          const ease = 1 - Math.pow(1 - progress, 3) // ease out cubic
+          const ease = 1 - Math.pow(1 - progress, 3)
           setCount(Math.round(target * ease))
           if (progress < 1) requestAnimationFrame(update)
         }
         requestAnimationFrame(update)
       }
-    }, { threshold: 0.5 })
+    }, { threshold: 0.3 })
     if (ref.current) observer.observe(ref.current)
     return () => observer.disconnect()
   }, [target])
@@ -74,7 +66,7 @@ function FaqItem({ question, answer }) {
 }
 
 // Hook : révèle les éléments au scroll via IntersectionObserver
-function useReveal() {
+function useReveal(deps) {
   useEffect(() => {
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(el => {
@@ -86,11 +78,35 @@ function useReveal() {
     }, { threshold: 0.12 })
     document.querySelectorAll('.reveal,.step,.trade-card,.why-card').forEach(el => observer.observe(el))
     return () => observer.disconnect()
-  }, [])
+  }, deps)
 }
 
 function Home({ user, setUser }) {
-  useReveal() // Active les animations au scroll
+  const [trades, setTrades] = useState([])
+  const [stats, setStats] = useState({ reservations: 0, ouvriers: 0, metiers: 0, satisfaction: 98 })
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let active = true
+    async function loadHome() {
+      try {
+        const res = await api.get('/home')
+        if (active && res?.data) {
+          setTrades(res.data.trades || [])
+          if (res.data.stats) setStats(res.data.stats)
+        }
+      } catch (err) {
+        if (active) setError(err.message)
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+    loadHome()
+    return () => { active = false }
+  }, [])
+
+  useReveal([trades]) // Active les animations au scroll dès que les cartes sont rendues
 
   const faqs = [
     { question: 'Comment se passe la réservation ?', answer: "Créez votre compte client gratuitement, choisissez le métier dont vous avez besoin, indiquez vos dates et votre adresse. Notre équipe valide votre demande et affecte un ouvrier disponible sous 24 heures." },
@@ -107,7 +123,6 @@ function Home({ user, setUser }) {
       {/* ===== HERO (pleine largeur) ===== */}
       <div className="wrap" style={{ position: 'relative' }}>
         <div className="hero">
-          {/* Grid background */}
           <div className="hero-grid-bg" />
 
           <div className="hero-content">
@@ -139,7 +154,6 @@ function Home({ user, setUser }) {
             <img src="/img/hero.svg" alt="Équipe d'ouvriers qualifiés" loading="eager" />
           </div>
 
-          {/* Floating badges */}
           <div className="hero-float f1">
             <span className="fl-icon">✅</span>
             <div className="fl-text"><strong>Remplacement garanti</strong><span>En cas d'absence</span></div>
@@ -153,7 +167,6 @@ function Home({ user, setUser }) {
             <div className="fl-text"><strong>Ouvriers vérifiés</strong><span>Employés par nous</span></div>
           </div>
 
-          {/* Scroll indicator */}
           <div className="scroll-indicator">
             <div className="scroll-dot" />
             <span>Défiler</span>
@@ -170,7 +183,7 @@ function Home({ user, setUser }) {
           <div className="steps-wrap">
             <div className="steps">
               {[
-                { num: 1, icon: '📋', title: 'Choisissez le métier', text: 'Sélectionnez parmi nos 5 corps de métiers selon votre besoin du moment.' },
+                { num: 1, icon: '📋', title: 'Choisissez le métier', text: 'Sélectionnez parmi nos corps de métiers selon votre besoin du moment.' },
                 { num: 2, icon: '📅', title: 'Réservez en ligne', text: "Indiquez vos dates, votre adresse et le nombre d'ouvriers souhaité." },
                 { num: 3, icon: '✅', title: 'Confirmation rapide', text: 'Nous validons votre demande et affectons un ouvrier disponible sous 24h.' },
                 { num: 4, icon: '🔨', title: "L'ouvrier intervient", text: "Il se présente à l'heure, équipé et prêt à travailler. Vous gérez en toute sérénité." },
@@ -217,26 +230,31 @@ function Home({ user, setUser }) {
             <p>Des professionnels qualifiés dans chaque domaine, disponibles à la journée selon vos besoins.</p>
           </div>
           <div className="wrap">
-            <div className="trade-cards">
-              {trades.map(t => (
-                <div className="trade-card" key={t.id}>
-                  <div className="trade-card-img">
-                    <img src={tradeImage(t.nom)} alt={t.nom} loading="lazy" />
+            {error && <div className="flash err">{error}</div>}
+            {loading ? (
+              <p className="muted text-center">Chargement des métiers...</p>
+            ) : (
+              <div className="trade-cards">
+                {trades.map(t => (
+                  <div className="trade-card visible" key={t.id}>
+                    <div className="trade-card-img">
+                      <img src={tradeImage(t.nom)} alt={t.nom} loading="lazy" />
+                    </div>
+                    <div className="trade-card-body">
+                      <h3>{t.nom}</h3>
+                      <div className="trade-card-price">{money(t.tarif_journalier)} <small>/ jour</small></div>
+                      <p className="trade-card-workers">{t.workers} ouvrier(s) disponible(s)</p>
+                      {user?.role === 'client' && (
+                        <Link className="btn small accent" to={`/reservation/create/${t.id}`}>Réserver →</Link>
+                      )}
+                      {!user && (
+                        <Link className="btn small" to="/auth/login">Se connecter pour réserver</Link>
+                      )}
+                    </div>
                   </div>
-                  <div className="trade-card-body">
-                    <h3>{t.nom}</h3>
-                    <div className="trade-card-price">{money(t.tarif_journalier)} <small>/ jour</small></div>
-                    <p className="trade-card-workers">{t.workers} ouvrier(s) disponible(s)</p>
-                    {user?.role === 'client' && (
-                      <Link className="btn small accent" to={`/reservation/create/${t.id}`}>Réserver →</Link>
-                    )}
-                    {!user && (
-                      <Link className="btn small" to="/auth/login">Se connecter pour réserver</Link>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
@@ -267,7 +285,7 @@ function Home({ user, setUser }) {
 
       </div>
 
-      {/* ===== CHIFFRES CLÉS (hors .wrap pour prendre toute la largeur) ===== */}
+      {/* ===== CHIFFRES CLÉS ===== */}
       <div className="numbers-section">
         <div className="wrap">
           <div className="section-title reveal" style={{ color: '#fff' }}>
@@ -276,10 +294,10 @@ function Home({ user, setUser }) {
           </div>
           <div className="numbers-grid">
             {[
-              { target: 450, label: 'Réservations réalisées' },
-              { target: 45, label: 'Ouvriers actifs' },
-              { target: 5, label: 'Corps de métiers' },
-              { target: 98, label: '% de clients satisfaits' },
+              { target: stats.reservations, label: 'Réservations réalisées' },
+              { target: stats.ouvriers, label: 'Ouvriers actifs' },
+              { target: stats.metiers, label: 'Corps de métiers' },
+              { target: stats.satisfaction, label: '% de clients satisfaits' },
             ].map((n, i) => (
               <div className="number-item reveal" key={i}>
                 <AnimatedCounter target={n.target} />

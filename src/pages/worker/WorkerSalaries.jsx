@@ -1,23 +1,39 @@
+import { useState, useEffect } from 'react'
 import Header from '../../components/Header'
 import Footer from '../../components/Footer'
 import Badge from '../../components/Badge'
-
-// Salaire de base de l'ouvrier
-const mockWorker = { salaire_mensuel: 4500 }
+import { api } from '../../services/api'
 
 const moisNoms = ['', 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
   'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre']
 
-// Fiches de paie mockées
-const mockSalaries = [
-  { mois: 11, annee: 2026, salaire_base: 4500, jours_absence: 1, retenues: 150, salaire_net: 4350, statut: 'a_payer' },
-  { mois: 10, annee: 2026, salaire_base: 4500, jours_absence: 0, retenues: 0, salaire_net: 4500, statut: 'paye' },
-  { mois: 9, annee: 2026, salaire_base: 4500, jours_absence: 2, retenues: 300, salaire_net: 4200, statut: 'paye' },
-]
-
 function money(n) { return Number(n).toLocaleString('fr-FR', { minimumFractionDigits: 2 }) + ' DH' }
 
 function WorkerSalaries({ user, setUser }) {
+  const [worker, setWorker] = useState(null)
+  const [salaries, setSalaries] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let active = true
+    async function loadSalaries() {
+      try {
+        const res = await api.get('/worker/salaries')
+        if (active) {
+          setWorker(res.data.worker)
+          setSalaries(res.data.salaries || [])
+        }
+      } catch (err) {
+        if (active) setError(err.message)
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+    loadSalaries()
+    return () => { active = false }
+  }, [])
+
   return (
     <>
       <Header user={user} setUser={setUser} />
@@ -25,21 +41,29 @@ function WorkerSalaries({ user, setUser }) {
         <section className="main">
           <h1>Mes salaires</h1>
 
+          {error && <div className="flash err">{error}</div>}
+
           {/* Salaire de base affiché en haut */}
-          <div className="card">
-            <p>Salaire mensuel de base : <b>{money(mockWorker.salaire_mensuel)}</b></p>
-          </div>
+          {worker && (
+            <div className="card">
+              <p>Salaire mensuel de base : <b>{money(worker.salaire_mensuel)}</b></p>
+            </div>
+          )}
 
           {/* Tableau des fiches de paie */}
           <div className="card table-wrap">
-            {mockSalaries.length === 0 ? <p>Aucune fiche de paie pour le moment.</p> : (
+            {loading ? (
+              <p className="muted">Chargement de vos fiches de paie...</p>
+            ) : salaries.length === 0 ? (
+              <p>Aucune fiche de paie pour le moment.</p>
+            ) : (
               <table>
                 <thead>
                   <tr><th>Mois</th><th>Salaire de base</th><th>Jours d'absence</th><th>Retenues</th><th>Salaire net</th><th>Statut</th></tr>
                 </thead>
                 <tbody>
-                  {mockSalaries.map((s, i) => (
-                    <tr key={i}>
+                  {salaries.map((s, i) => (
+                    <tr key={s.id || i}>
                       <td>{moisNoms[s.mois]} {s.annee}</td>
                       <td>{money(s.salaire_base)}</td>
                       <td>{s.jours_absence}</td>

@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { api } from './services/api'
 
 import Home from './pages/Home'
 import Login from './pages/Login'
@@ -23,9 +24,56 @@ import WorkerPlanning from './pages/worker/WorkerPlanning'
 import WorkerAbsences from './pages/worker/WorkerAbsences'
 import WorkerSalaries from './pages/worker/WorkerSalaries'
 
+function roleHome(role) {
+  if (role === 'admin') return '/admin/dashboard'
+  if (role === 'ouvrier') return '/worker/planning'
+  return '/client/dashboard'
+}
+
+function ProtectedRoute({ user, authLoading, roles, children }) {
+  if (authLoading) {
+    return (
+      <main className="wrap layout">
+        <div className="card" style={{ textAlign: 'center', padding: '40px' }}>
+          Vérification de votre session...
+        </div>
+      </main>
+    )
+  }
+
+  if (!user) {
+    return <Navigate to="/auth/login" replace />
+  }
+
+  if (roles && !roles.includes(user.role)) {
+    return <Navigate to={roleHome(user.role)} replace />
+  }
+
+  return children
+}
+
 function App() {
-  // Utilisateur connecté : null = non connecté, sinon { id, nom, email, role }
+  // Utilisateur connecté : null = non connecté, sinon { id, nom, email, role, ... }
   const [user, setUser] = useState(null)
+  const [authLoading, setAuthLoading] = useState(true)
+
+  useEffect(() => {
+    let active = true
+    async function restoreSession() {
+      try {
+        const res = await api.get('/auth/me')
+        if (active && res?.data?.user) {
+          setUser(res.data.user)
+        }
+      } catch {
+        if (active) setUser(null)
+      } finally {
+        if (active) setAuthLoading(false)
+      }
+    }
+    restoreSession()
+    return () => { active = false }
+  }, [])
 
   return (
     <BrowserRouter>
@@ -35,30 +83,178 @@ function App() {
         <Route path="/auth/register" element={<Register user={user} setUser={setUser} />} />
 
         {/* Pages client */}
-        <Route path="/client/dashboard" element={<ClientDashboard user={user} setUser={setUser} />} />
-        <Route path="/reservation/create" element={<ReservationForm user={user} setUser={setUser} />} />
-        <Route path="/reservation/create/:tradeId" element={<ReservationForm user={user} setUser={setUser} />} />
-        <Route path="/reservation/show/:id" element={<ReservationShow user={user} setUser={setUser} />} />
-        <Route path="/client/profile" element={<Profile user={user} setUser={setUser} />} />
+        <Route
+          path="/client/dashboard"
+          element={
+            <ProtectedRoute user={user} authLoading={authLoading} roles={['client']}>
+              <ClientDashboard user={user} setUser={setUser} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/reservation/create"
+          element={
+            <ProtectedRoute user={user} authLoading={authLoading} roles={['client']}>
+              <ReservationForm user={user} setUser={setUser} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/reservation/create/:tradeId"
+          element={
+            <ProtectedRoute user={user} authLoading={authLoading} roles={['client']}>
+              <ReservationForm user={user} setUser={setUser} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/reservation/edit/:id"
+          element={
+            <ProtectedRoute user={user} authLoading={authLoading} roles={['client']}>
+              <ReservationForm user={user} setUser={setUser} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/reservation/show/:id"
+          element={
+            <ProtectedRoute user={user} authLoading={authLoading} roles={['client']}>
+              <ReservationShow user={user} setUser={setUser} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/client/profile"
+          element={
+            <ProtectedRoute user={user} authLoading={authLoading} roles={['client']}>
+              <Profile user={user} setUser={setUser} />
+            </ProtectedRoute>
+          }
+        />
 
         {/* Pages admin */}
-        <Route path="/admin/dashboard" element={<AdminDashboard user={user} setUser={setUser} />} />
-        <Route path="/admin/reservations" element={<Reservations user={user} setUser={setUser} />} />
-        <Route path="/admin/reservation/:id" element={<ReservationDetail user={user} setUser={setUser} />} />
-        <Route path="/admin/workers" element={<Workers user={user} setUser={setUser} />} />
-        <Route path="/admin/worker_form" element={<WorkerForm user={user} setUser={setUser} />} />
-        <Route path="/admin/worker_form/:id" element={<WorkerForm user={user} setUser={setUser} />} />
-        <Route path="/admin/trades" element={<Trades user={user} setUser={setUser} />} />
-        <Route path="/admin/clients" element={<Clients user={user} setUser={setUser} />} />
-        <Route path="/admin/planning" element={<Planning user={user} setUser={setUser} />} />
-        <Route path="/absence" element={<Absences user={user} setUser={setUser} />} />
-        <Route path="/salary" element={<Salaries user={user} setUser={setUser} />} />
-        <Route path="/ad" element={<Ads user={user} setUser={setUser} />} />
+        <Route
+          path="/admin/dashboard"
+          element={
+            <ProtectedRoute user={user} authLoading={authLoading} roles={['admin']}>
+              <AdminDashboard user={user} setUser={setUser} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/reservations"
+          element={
+            <ProtectedRoute user={user} authLoading={authLoading} roles={['admin']}>
+              <Reservations user={user} setUser={setUser} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/reservation/:id"
+          element={
+            <ProtectedRoute user={user} authLoading={authLoading} roles={['admin']}>
+              <ReservationDetail user={user} setUser={setUser} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/workers"
+          element={
+            <ProtectedRoute user={user} authLoading={authLoading} roles={['admin']}>
+              <Workers user={user} setUser={setUser} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/worker_form"
+          element={
+            <ProtectedRoute user={user} authLoading={authLoading} roles={['admin']}>
+              <WorkerForm user={user} setUser={setUser} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/worker_form/:id"
+          element={
+            <ProtectedRoute user={user} authLoading={authLoading} roles={['admin']}>
+              <WorkerForm user={user} setUser={setUser} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/trades"
+          element={
+            <ProtectedRoute user={user} authLoading={authLoading} roles={['admin']}>
+              <Trades user={user} setUser={setUser} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/clients"
+          element={
+            <ProtectedRoute user={user} authLoading={authLoading} roles={['admin']}>
+              <Clients user={user} setUser={setUser} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/planning"
+          element={
+            <ProtectedRoute user={user} authLoading={authLoading} roles={['admin']}>
+              <Planning user={user} setUser={setUser} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/absence"
+          element={
+            <ProtectedRoute user={user} authLoading={authLoading} roles={['admin']}>
+              <Absences user={user} setUser={setUser} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/salary"
+          element={
+            <ProtectedRoute user={user} authLoading={authLoading} roles={['admin']}>
+              <Salaries user={user} setUser={setUser} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/ad"
+          element={
+            <ProtectedRoute user={user} authLoading={authLoading} roles={['admin']}>
+              <Ads user={user} setUser={setUser} />
+            </ProtectedRoute>
+          }
+        />
 
         {/* Pages ouvrier */}
-        <Route path="/worker/planning" element={<WorkerPlanning user={user} setUser={setUser} />} />
-        <Route path="/worker/absences" element={<WorkerAbsences user={user} setUser={setUser} />} />
-        <Route path="/worker/salaries" element={<WorkerSalaries user={user} setUser={setUser} />} />
+        <Route
+          path="/worker/planning"
+          element={
+            <ProtectedRoute user={user} authLoading={authLoading} roles={['ouvrier']}>
+              <WorkerPlanning user={user} setUser={setUser} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/worker/absences"
+          element={
+            <ProtectedRoute user={user} authLoading={authLoading} roles={['ouvrier']}>
+              <WorkerAbsences user={user} setUser={setUser} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/worker/salaries"
+          element={
+            <ProtectedRoute user={user} authLoading={authLoading} roles={['ouvrier']}>
+              <WorkerSalaries user={user} setUser={setUser} />
+            </ProtectedRoute>
+          }
+        />
 
         {/* Redirection si page inconnue */}
         <Route path="*" element={<Navigate to="/" />} />
