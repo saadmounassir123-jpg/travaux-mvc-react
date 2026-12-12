@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { api } from '../services/api'
+import { api, clearAuthToken } from '../services/api'
 
 function Header({ user, setUser }) {
   const [navOpen, setNavOpen] = useState(false)
@@ -24,6 +24,7 @@ function Header({ user, setUser }) {
     } catch {
       // On réinitialise la session côté client même si la requête échoue
     } finally {
+      clearAuthToken()
       setUser(null)
       navigate('/')
     }

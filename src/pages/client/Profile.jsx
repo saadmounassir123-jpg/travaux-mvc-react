@@ -37,7 +37,7 @@ function Profile({ user, setUser }) {
     setSuccess('')
     setLoading(true)
     try {
-      const res = await api.put('/auth/profile', {
+      const res = await api.put('/profile', {
         nom: form.nom,
         telephone: form.telephone,
         adresse: form.adresse,

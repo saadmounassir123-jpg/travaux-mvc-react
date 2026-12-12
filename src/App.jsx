@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
-import { api } from './services/api'
+import { api, getAuthToken } from './services/api'
 
 import Home from './pages/Home'
 import Login from './pages/Login'
@@ -60,6 +60,10 @@ function App() {
   useEffect(() => {
     let active = true
     async function restoreSession() {
+      if (!getAuthToken()) {
+        if (active) setAuthLoading(false)
+        return
+      }
       try {
         const res = await api.get('/auth/me')
         if (active && res?.data?.user) {
