@@ -1,13 +1,30 @@
-# LocaOuvriers — Application Complète (React + API PHP natif + MySQL)
+# LocaOuvriers — Application Microservices (React + Laravel 13 + MySQL)
 
-Application de location d'ouvriers qualifiés à la journée, combinant :
-- **Frontend (Vue)** : React 18 + Vite + `react-router-dom` (`src/`)
-- **Backend (Contrôleurs & Modèles)** : API REST en PHP 8 natif sans framework ni Composer (`api/`)
-- **Base de données (Modèle)** : MySQL / MariaDB (`database/`)
+Application de location d'ouvriers qualifiés à la journée, migrée vers une architecture **microservices Laravel 13** tout en conservant le backend PHP natif (`api/`) comme version de référence :
+
+- **Frontend** : React 18 + Vite + `react-router-dom` (`src/`), connecté à `api-gateway` par jetons Bearer
+- **Microservices Laravel (`services/`)** :
+  - `services/api-gateway` (port `8000`) — Passerelle HTTP, validation des jetons via `auth-service`, agrégation `/api/home` et `/api/admin/dashboard`
+  - `services/auth-service` (port `8001`, base `locaouvriers_auth`) — Authentification Sanctum, profils, administration clients
+  - `services/worker-service` (port `8002`, base `locaouvriers_workers`) — Métiers, ouvriers, absences, remplacements, salaires
+  - `services/reservation-service` (port `8003`, base `locaouvriers_reservations`) — Réservations, affectations, planning, avis, publicités
+- **Backend de référence (conservé intact)** : API REST en PHP 8 natif (`api/`) + schéma monolithique (`database/`)
+
+### Démarrage rapide des microservices (Windows)
+1. Démarrez MySQL (XAMPP, `127.0.0.1:3307`, user `root`, mot de passe vide) et créez les bases `locaouvriers_auth`, `locaouvriers_workers`, `locaouvriers_reservations`.
+2. Initialisez les services (`.env`, clés, migrations et seeds) :
+   ```powershell
+   .\scripts\setup-microservices.ps1
+   ```
+3. Démarrez les 4 services Laravel (`8000`–`8003`) puis le frontend Vite (`5173`) :
+   ```powershell
+   .\scripts\start-microservices.ps1
+   npm run dev
+   ```
 
 ---
 
-## 📁 Architecture du projet
+## 📁 Architecture du projet (référence PHP natif + Frontend)
 
 ```text
 travaux_mvc_react/
