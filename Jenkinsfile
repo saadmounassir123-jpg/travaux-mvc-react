@@ -5,6 +5,7 @@ pipeline {
         JAVA_HOME = 'C:\\Program Files\\Microsoft\\jdk-21.0.13.102-hotspot'
         PATH = "D:\\Tools\\apache-maven-3.10.2\\bin;D:\\Tools\\terraform;${env.PATH}"
     }
+
     stages {
         stage('Installation frontend') {
             steps { bat 'npm ci' }
@@ -43,7 +44,7 @@ pipeline {
     }
 
     post {
-        success { echo 'Pipeline terminé avec succès.' }
-        failure { echo 'Le pipeline a échoué, voir les logs.' }
+        success { echo 'Pipeline termine avec succes.' }
+        failure { echo 'Le pipeline a echoue, voir les logs.' }
     }
 }
