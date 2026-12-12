@@ -11,7 +11,7 @@ class WorkerClient
     {
         return Http::baseUrl(rtrim((string) config('services.worker.url'), '/'))
             ->acceptJson()
-            ->timeout(5)
+            ->timeout(15)
             ->withHeaders([
                 'X-Internal-Key' => (string) config('services.internal.key'),
             ]);

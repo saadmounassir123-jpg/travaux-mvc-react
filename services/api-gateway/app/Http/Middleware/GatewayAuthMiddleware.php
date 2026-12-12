@@ -22,7 +22,7 @@ class GatewayAuthMiddleware
         try {
             $response = Http::baseUrl($authUrl)
                 ->acceptJson()
-                ->timeout(5)
+                ->timeout(15)
                 ->withToken($token)
                 ->get('/api/auth/me');
         } catch (\Throwable) {

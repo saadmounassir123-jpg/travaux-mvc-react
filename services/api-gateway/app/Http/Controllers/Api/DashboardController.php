@@ -16,13 +16,13 @@ class DashboardController extends Controller
         try {
             $workerRes = Http::baseUrl(rtrim((string) config('services.worker.url'), '/'))
                 ->acceptJson()
-                ->timeout(5)
+                ->timeout(15)
                 ->withHeaders($headers)
                 ->get('/api/internal/stats/home');
 
             $resRes = Http::baseUrl(rtrim((string) config('services.reservation.url'), '/'))
                 ->acceptJson()
-                ->timeout(5)
+                ->timeout(15)
                 ->withHeaders($headers)
                 ->get('/api/internal/stats/home');
         } catch (\Throwable) {
@@ -51,7 +51,7 @@ class DashboardController extends Controller
         try {
             $resRes = Http::baseUrl(rtrim((string) config('services.reservation.url'), '/'))
                 ->acceptJson()
-                ->timeout(5)
+                ->timeout(15)
                 ->withHeaders($headers)
                 ->get('/api/internal/stats/admin');
 
@@ -59,7 +59,7 @@ class DashboardController extends Controller
 
             $workerRes = Http::baseUrl(rtrim((string) config('services.worker.url'), '/'))
                 ->acceptJson()
-                ->timeout(5)
+                ->timeout(15)
                 ->withHeaders($headers)
                 ->get('/api/internal/stats/admin', [
                     'busy_today_ids' => implode(',', $busyIds),
@@ -67,7 +67,7 @@ class DashboardController extends Controller
 
             $authRes = Http::baseUrl(rtrim((string) config('services.auth.url'), '/'))
                 ->acceptJson()
-                ->timeout(5)
+                ->timeout(15)
                 ->withHeaders($headers)
                 ->get('/api/internal/stats/clients');
         } catch (\Throwable) {

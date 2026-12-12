@@ -53,7 +53,7 @@ class ProxyController extends Controller
         }
 
         try {
-            $pending = Http::baseUrl($baseUrl)->timeout(10)->withHeaders($headers);
+            $pending = Http::baseUrl($baseUrl)->timeout(20)->withHeaders($headers);
             $method = strtoupper($request->method());
 
             if ($request->allFiles() !== []) {

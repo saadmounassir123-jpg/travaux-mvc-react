@@ -11,7 +11,7 @@ class AuthClient
     {
         return Http::baseUrl(rtrim((string) config('services.auth.url'), '/'))
             ->acceptJson()
-            ->timeout(5)
+            ->timeout(15)
             ->withHeaders([
                 'X-Internal-Key' => (string) config('services.internal.key'),
             ]);
@@ -22,7 +22,7 @@ class AuthClient
         try {
             $response = Http::baseUrl(rtrim((string) config('services.auth.url'), '/'))
                 ->acceptJson()
-                ->timeout(5)
+                ->timeout(15)
                 ->withToken($bearerToken)
                 ->get('/api/auth/me');
 
