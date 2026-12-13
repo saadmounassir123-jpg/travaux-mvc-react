@@ -2,8 +2,8 @@ pipeline {
     agent any
 
     environment {
-        JAVA_HOME = 'C:\\Program Files\\Microsoft\\jdk-21.0.13.102-hotspot'
-        PATH = "D:\\Tools\\apache-maven-3.10.2\\bin;D:\\Tools\\terraform;${env.PATH}"
+        JAVA_HOME = 'C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.13.10002-hotspot'
+        PATH = "C:\\Tools\\php84;C:\\Tools\\apache-maven-3.10.3\\bin;C:\\Terraform;C:\\xampp\\php;C:\\Program Files\\nodejs;${env.PATH}"
     }
 
     stages {
