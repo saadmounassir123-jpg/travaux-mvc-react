@@ -64,7 +64,7 @@ pipeline {
 
         stage('Migration base (Maven + Liquibase)') {
             steps {
-                bat 'mvn liquibase:update "-Dliquibase.url=jdbc:mysql://127.0.0.1:3307/locaouvriers_test"'
+                bat 'mvn liquibase:update "-Dliquibase.url=jdbc:mysql://127.0.0.1:3306/locaouvriers_test"'
             }
         }
 
