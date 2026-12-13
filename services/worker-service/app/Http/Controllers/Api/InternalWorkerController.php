@@ -90,9 +90,9 @@ class InternalWorkerController extends Controller
         }
 
         $busyParam = $request->query('busy_worker_ids');
-        $busyIds = is_array($busyParam)
-            ? array_map('intval', $busyParam)
-            : ($busyParam ? array_map('intval', explode(',', (string) $busyParam)) : null);
+        $busyIds = $request->has('busy_worker_ids')
+            ? array_values(array_filter(array_map('intval', is_array($busyParam) ? $busyParam : explode(',', (string) $busyParam))))
+            : null;
 
         $workers = $this->availabilityService->availableForPeriod(
             $tradeId,

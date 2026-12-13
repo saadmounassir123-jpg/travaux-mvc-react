@@ -1,0 +1,3 @@
+CREATE DATABASE IF NOT EXISTS locaouvriers_auth CHARACTER SET utf8mb4;
+CREATE DATABASE IF NOT EXISTS locaouvriers_workers CHARACTER SET utf8mb4;
+CREATE DATABASE IF NOT EXISTS locaouvriers_reservations CHARACTER SET utf8mb4;
