@@ -19,10 +19,46 @@ pipeline {
             steps { bat 'npm run build' }
         }
 
-        stage('Tests PHPUnit') {
+        stage('Tests PHPUnit (API reference)') {
             steps {
                 bat 'composer install --no-interaction'
                 bat 'vendor\\bin\\phpunit'
+            }
+        }
+
+        stage('Tests Auth Service (Laravel)') {
+            steps {
+                dir('services\\auth-service') {
+                    bat 'composer install --no-interaction'
+                    bat 'php -d extension=pdo_sqlite -d extension=pdo_mysql vendor\\phpunit\\phpunit\\phpunit'
+                }
+            }
+        }
+
+        stage('Tests Worker Service (Laravel)') {
+            steps {
+                dir('services\\worker-service') {
+                    bat 'composer install --no-interaction'
+                    bat 'php -d extension=pdo_sqlite -d extension=pdo_mysql vendor\\phpunit\\phpunit\\phpunit'
+                }
+            }
+        }
+
+        stage('Tests Reservation Service (Laravel)') {
+            steps {
+                dir('services\\reservation-service') {
+                    bat 'composer install --no-interaction'
+                    bat 'php -d extension=pdo_sqlite -d extension=pdo_mysql vendor\\phpunit\\phpunit\\phpunit'
+                }
+            }
+        }
+
+        stage('Tests API Gateway (Laravel)') {
+            steps {
+                dir('services\\api-gateway') {
+                    bat 'composer install --no-interaction'
+                    bat 'php -d extension=pdo_sqlite vendor\\phpunit\\phpunit\\phpunit'
+                }
             }
         }
 

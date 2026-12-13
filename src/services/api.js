@@ -1,9 +1,29 @@
 /**
- * Client HTTP centralisé pour communiquer avec l'API PHP (/api/...).
- * Utilise les cookies de session PHP via credentials: 'include'.
+ * Client HTTP centralisé pour communiquer avec l'API Gateway Laravel (/api/...).
+ * Utilise l'authentification par jeton Bearer (émis par auth-service).
  */
 
 const API_BASE = '/api'
+const TOKEN_KEY = 'locaouvriers_token'
+
+export function getAuthToken() {
+  if (typeof localStorage === 'undefined') return null
+  return localStorage.getItem(TOKEN_KEY)
+}
+
+export function setAuthToken(token) {
+  if (typeof localStorage === 'undefined') return
+  if (token) {
+    localStorage.setItem(TOKEN_KEY, token)
+  } else {
+    localStorage.removeItem(TOKEN_KEY)
+  }
+}
+
+export function clearAuthToken() {
+  if (typeof localStorage === 'undefined') return
+  localStorage.removeItem(TOKEN_KEY)
+}
 
 export class ApiError extends Error {
   constructor(message, status, errors = {}) {
@@ -17,11 +37,12 @@ export class ApiError extends Error {
 export async function apiRequest(endpoint, options = {}) {
   const { method = 'GET', body, isFormData = false, headers = {} } = options
 
+  const token = getAuthToken()
   const config = {
     method,
-    credentials: 'include',
     headers: {
       Accept: 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...headers,
     },
   }
@@ -39,7 +60,7 @@ export async function apiRequest(endpoint, options = {}) {
   try {
     response = await fetch(`${API_BASE}${endpoint}`, config)
   } catch {
-    throw new ApiError('Impossible de joindre le serveur API. Vérifiez qu\'Apache et MySQL sont démarrés.', 0)
+    throw new ApiError('Impossible de joindre le serveur API. Vérifiez que la passerelle API et les microservices sont démarrés.', 0)
   }
 
   let payload = null
@@ -48,9 +69,19 @@ export async function apiRequest(endpoint, options = {}) {
     payload = await response.json()
   }
 
+  if (response.status === 401) {
+    clearAuthToken()
+  }
+
   if (!response.ok || (payload && payload.success === false)) {
     const message = payload?.message || `Erreur serveur (${response.status}).`
     throw new ApiError(message, response.status, payload?.errors || {})
+  }
+
+  if (payload?.data?.token) {
+    setAuthToken(payload.data.token)
+  } else if (endpoint === '/auth/logout') {
+    clearAuthToken()
   }
 
   return payload
