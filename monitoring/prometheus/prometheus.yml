@@ -1,0 +1,30 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Surveillance des 4 microservices Laravel via le Blackbox Exporter.
+  # Les services tournent sur la machine hote (ports 8000 a 8003).
+  - job_name: microservices
+    metrics_path: /probe
+    params:
+      module: [http_alive]
+    static_configs:
+      - targets: ['http://host.docker.internal:8000/api/home']
+        labels: { service: api-gateway }
+      - targets: ['http://host.docker.internal:8001/api/auth/me']
+        labels: { service: auth-service }
+      - targets: ['http://host.docker.internal:8002/api/trades']
+        labels: { service: worker-service }
+      - targets: ['http://host.docker.internal:8003/api/reservations']
+        labels: { service: reservation-service }
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115

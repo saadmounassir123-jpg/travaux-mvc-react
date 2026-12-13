@@ -1,0 +1,9 @@
+modules:
+  # Un service est considere "vivant" s'il repond 200, ou 401/403
+  # (endpoint protege : le service tourne mais demande un jeton).
+  http_alive:
+    prober: http
+    timeout: 5s
+    http:
+      valid_status_codes: [200, 401, 403]
+      method: GET
