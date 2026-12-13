@@ -13,13 +13,13 @@ scrape_configs:
     params:
       module: [http_alive]
     static_configs:
-      - targets: ['http://host.docker.internal:8000/api/home']
+      - targets: ['http://host.docker.internal:8000/up']
         labels: { service: api-gateway }
-      - targets: ['http://host.docker.internal:8001/api/auth/me']
+      - targets: ['http://host.docker.internal:8001/up']
         labels: { service: auth-service }
-      - targets: ['http://host.docker.internal:8002/api/trades']
+      - targets: ['http://host.docker.internal:8002/up']
         labels: { service: worker-service }
-      - targets: ['http://host.docker.internal:8003/api/reservations']
+      - targets: ['http://host.docker.internal:8003/up']
         labels: { service: reservation-service }
     relabel_configs:
       - source_labels: [__address__]
