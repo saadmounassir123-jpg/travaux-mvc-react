@@ -31,6 +31,8 @@ pipeline {
             steps {
                 dir('services\\auth-service') {
                     bat 'composer install --no-interaction'
+                    bat 'if not exist .env copy .env.example .env'
+                    bat 'php artisan key:generate --force'
                     bat 'php -d extension=pdo_sqlite -d extension=pdo_mysql vendor\\phpunit\\phpunit\\phpunit'
                 }
             }
@@ -40,6 +42,8 @@ pipeline {
             steps {
                 dir('services\\worker-service') {
                     bat 'composer install --no-interaction'
+                    bat 'if not exist .env copy .env.example .env'
+                    bat 'php artisan key:generate --force'
                     bat 'php -d extension=pdo_sqlite -d extension=pdo_mysql vendor\\phpunit\\phpunit\\phpunit'
                 }
             }
@@ -49,6 +53,8 @@ pipeline {
             steps {
                 dir('services\\reservation-service') {
                     bat 'composer install --no-interaction'
+                    bat 'if not exist .env copy .env.example .env'
+                    bat 'php artisan key:generate --force'
                     bat 'php -d extension=pdo_sqlite -d extension=pdo_mysql vendor\\phpunit\\phpunit\\phpunit'
                 }
             }
@@ -58,6 +64,8 @@ pipeline {
             steps {
                 dir('services\\api-gateway') {
                     bat 'composer install --no-interaction'
+                    bat 'if not exist .env copy .env.example .env'
+                    bat 'php artisan key:generate --force'
                     bat 'php -d extension=pdo_sqlite vendor\\phpunit\\phpunit\\phpunit'
                 }
             }
