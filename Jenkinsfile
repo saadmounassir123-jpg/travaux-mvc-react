@@ -71,6 +71,10 @@ pipeline {
             }
         }
 
+        stage('Build Docker') {
+            steps { bat 'docker compose build' }
+        }
+
         stage('Migration base (Maven + Liquibase)') {
             steps {
                 bat 'mvn liquibase:update "-Dliquibase.url=jdbc:mysql://127.0.0.1:3306/locaouvriers_test"'
