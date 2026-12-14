@@ -3,6 +3,7 @@ pipeline {
 
     environment {
         JAVA_HOME = 'C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.13.10002-hotspot'
+        COMPOSER_MAX_PARALLEL_HTTP = '1'
         PATH = "C:\\Tools\\php84;C:\\Tools\\apache-maven-3.10.3\\bin;C:\\Terraform;C:\\xampp\\php;C:\\Program Files\\nodejs;${env.PATH}"
     }
 
