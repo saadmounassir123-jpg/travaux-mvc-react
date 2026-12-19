@@ -1,0 +1,17 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: locaouvriers
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/saadmounassir123-jpg/travaux-mvc-react.git
+    targetRevision: feature/laravel-microservices
+    path: k8s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: locaouvriers
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

@@ -2,8 +2,9 @@ pipeline {
     agent any
 
     environment {
-        JAVA_HOME = 'C:\\Program Files\\Microsoft\\jdk-21.0.13.102-hotspot'
-        PATH = "D:\\Tools\\apache-maven-3.10.2\\bin;D:\\Tools\\terraform;${env.PATH}"
+        JAVA_HOME = 'C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.13.10002-hotspot'
+        COMPOSER_MAX_PARALLEL_HTTP = '1'
+        PATH = "C:\\Tools\\php84;C:\\Tools\\apache-maven-3.10.3\\bin;C:\\Terraform;C:\\xampp\\php;C:\\Program Files\\nodejs;${env.PATH}"
     }
 
     stages {
@@ -30,6 +31,8 @@ pipeline {
             steps {
                 dir('services\\auth-service') {
                     bat 'composer install --no-interaction'
+                    bat 'if not exist .env copy .env.example .env'
+                    bat 'php artisan key:generate --force'
                     bat 'php -d extension=pdo_sqlite -d extension=pdo_mysql vendor\\phpunit\\phpunit\\phpunit'
                 }
             }
@@ -39,6 +42,8 @@ pipeline {
             steps {
                 dir('services\\worker-service') {
                     bat 'composer install --no-interaction'
+                    bat 'if not exist .env copy .env.example .env'
+                    bat 'php artisan key:generate --force'
                     bat 'php -d extension=pdo_sqlite -d extension=pdo_mysql vendor\\phpunit\\phpunit\\phpunit'
                 }
             }
@@ -48,6 +53,8 @@ pipeline {
             steps {
                 dir('services\\reservation-service') {
                     bat 'composer install --no-interaction'
+                    bat 'if not exist .env copy .env.example .env'
+                    bat 'php artisan key:generate --force'
                     bat 'php -d extension=pdo_sqlite -d extension=pdo_mysql vendor\\phpunit\\phpunit\\phpunit'
                 }
             }
@@ -57,14 +64,20 @@ pipeline {
             steps {
                 dir('services\\api-gateway') {
                     bat 'composer install --no-interaction'
+                    bat 'if not exist .env copy .env.example .env'
+                    bat 'php artisan key:generate --force'
                     bat 'php -d extension=pdo_sqlite vendor\\phpunit\\phpunit\\phpunit'
                 }
             }
         }
 
+        stage('Build Docker') {
+            steps { bat 'docker compose build' }
+        }
+
         stage('Migration base (Maven + Liquibase)') {
             steps {
-                bat 'mvn liquibase:update "-Dliquibase.url=jdbc:mysql://127.0.0.1:3307/locaouvriers_test"'
+                bat 'mvn liquibase:update "-Dliquibase.url=jdbc:mysql://127.0.0.1:3306/locaouvriers_test"'
             }
         }
 

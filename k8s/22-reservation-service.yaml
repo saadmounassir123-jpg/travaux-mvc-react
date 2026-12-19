@@ -1,0 +1,89 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: uploads
+  namespace: locaouvriers
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reservation-service
+  namespace: locaouvriers
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: reservation-service
+  template:
+    metadata:
+      labels:
+        app: reservation-service
+    spec:
+      enableServiceLinks: false
+      initContainers:
+        - name: wait-mysql
+          image: mysql:8.4
+          command: ["sh", "-c", "until mysqladmin ping -h mysql -uroot -p$DB_PASSWORD; do sleep 3; done"]
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app-secret
+                  key: DB_PASSWORD
+        - name: fix-uploads
+          image: mysql:8.4
+          command: ["chown", "-R", "33:33", "/uploads"]
+          volumeMounts:
+            - { name: uploads, mountPath: /uploads }
+      containers:
+        - name: reservation-service
+          image: locaouvriers-reservation-service:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: INTERNAL_SERVICE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: app-secret
+                  key: INTERNAL_SERVICE_KEY
+            - { name: AUTH_SERVICE_URL, value: "http://auth-service" }
+            - { name: WORKER_SERVICE_URL, value: "http://worker-service" }
+            - { name: DB_CONNECTION, value: "mysql" }
+            - { name: DB_HOST, value: "mysql" }
+            - { name: DB_PORT, value: "3306" }
+            - { name: DB_DATABASE, value: "locaouvriers_reservations" }
+            - { name: DB_USERNAME, value: "root" }
+            - { name: RUN_MIGRATIONS, value: "true" }
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app-secret
+                  key: DB_PASSWORD
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet: { path: /up, port: 80 }
+            periodSeconds: 10
+          volumeMounts:
+            - { name: uploads, mountPath: /var/www/html/public/uploads }
+      volumes:
+        - name: uploads
+          persistentVolumeClaim: { claimName: uploads }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: reservation-service
+  namespace: locaouvriers
+spec:
+  selector:
+    app: reservation-service
+  ports:
+    - port: 80
+      targetPort: 80
