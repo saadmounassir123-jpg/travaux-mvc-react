@@ -29,7 +29,7 @@ metadata:
   name: frontend
   namespace: locaouvriers
 spec:
-  type: LoadBalancer
+  type: NodePort
   selector:
     app: frontend
   ports:
